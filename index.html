@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Askly — AI Answer Engine</title>
+<meta name="description" content="Ask anything. Askly searches the web and writes a synthesized answer with numbered citations.">
+<meta name="theme-color" content="#0d1517">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Askly">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- ============ SIDEBAR (desktop) ============ -->
+  <aside id="sidebar">
+    <div class="side-logo">
+      <img src="icons/icon-192.png" alt="" class="logo-img">
+      <span class="logo-text">Askly</span>
+    </div>
+    <button id="btn-new-thread" class="new-thread-btn" type="button">
+      <span class="nt-plus">+</span> New Thread
+      <span class="nt-key">⌘K</span>
+    </button>
+    <nav class="side-nav">
+      <button class="nav-item is-active" data-nav="home" type="button"><span class="nav-ico">⌂</span> Home</button>
+      <button class="nav-item" data-nav="discover" type="button"><span class="nav-ico">◎</span> Discover</button>
+      <button class="nav-item" data-nav="spaces" type="button"><span class="nav-ico">▦</span> Spaces</button>
+      <button class="nav-item" data-nav="library" type="button"><span class="nav-ico">☰</span> Library</button>
+    </nav>
+    <div class="side-spacer"></div>
+    <div id="side-recent" class="side-recent"></div>
+    <button id="btn-settings-side" class="nav-item side-settings" type="button"><span class="nav-ico">⚙</span> Settings</button>
+    <div class="side-foot">Answers cite live web sources.<br>Your API key never leaves this device.</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main id="main">
+    <!-- HOME -->
+    <section id="view-home" class="view is-active">
+      <div class="home-inner">
+        <h1 class="home-headline">What do you want to know?</h1>
+
+        <div id="setup-banner" class="setup-banner" hidden>
+          <div class="sb-text">
+            <strong>One quick setup step.</strong>
+            Askly runs on your own OpenRouter API key — it stays in this browser only.
+            <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get a free key at openrouter.ai/keys</a>,
+            then paste it in Settings.
+          </div>
+          <button id="btn-banner-settings" class="btn-teal" type="button">Open Settings</button>
+        </div>
+
+        <div class="askbox" id="askbox-home"></div>
+
+        <div class="home-hints">
+          <span>Try:</span>
+          <button class="hint-chip" type="button" data-q="What happened in tech news today?">Tech news today</button>
+          <button class="hint-chip" type="button" data-q="Explain quantum entanglement like I'm five">Quantum entanglement, simply</button>
+          <button class="hint-chip" type="button" data-q="What are the best noise-cancelling headphones in 2026?">Best headphones 2026</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- THREAD -->
+    <section id="view-thread" class="view">
+      <div class="thread-head">
+        <button id="btn-thread-back" class="icon-btn" type="button" aria-label="Back">←</button>
+        <div class="thread-head-main">
+          <div id="thread-title" class="thread-title">Thread</div>
+          <div id="thread-meta" class="thread-meta"></div>
+        </div>
+        <button id="btn-thread-rename" class="icon-btn" type="button" aria-label="Rename thread">✎</button>
+        <button id="btn-thread-delete" class="icon-btn" type="button" aria-label="Delete thread">🗑</button>
+      </div>
+      <div id="thread-scroll" class="thread-scroll">
+        <div id="thread-messages" class="thread-messages"></div>
+      </div>
+      <div class="thread-askwrap">
+        <div class="askbox askbox-compact" id="askbox-thread"></div>
+      </div>
+    </section>
+
+    <!-- DISCOVER -->
+    <section id="view-discover" class="view">
+      <div class="page-inner">
+        <h2 class="page-title">Discover — tap a topic to ask</h2>
+        <p class="page-sub">Starter questions across tech, science, sports, finance and health. Tapping one starts a new thread with live web results.</p>
+        <div id="discover-grid" class="discover-grid"></div>
+      </div>
+    </section>
+
+    <!-- SPACES -->
+    <section id="view-spaces" class="view">
+      <div class="page-inner">
+        <h2 class="page-title">Spaces</h2>
+        <p class="page-sub">A Space is a named collection with its own instructions. Threads started inside a Space follow those instructions on every answer.</p>
+        <button id="btn-new-space" class="btn-teal" type="button">+ New Space</button>
+        <div id="spaces-list" class="spaces-list"></div>
+        <div id="space-detail" class="space-detail" hidden>
+          <button id="btn-space-back" class="icon-btn" type="button" aria-label="Back to spaces">←</button>
+          <h3 id="space-detail-name" class="space-detail-name"></h3>
+          <div class="space-detail-label">Instructions</div>
+          <p id="space-detail-instructions" class="space-detail-instructions"></p>
+          <div class="space-detail-actions">
+            <button id="btn-space-ask" class="btn-teal" type="button">Ask in this Space</button>
+            <button id="btn-space-edit" class="btn-ghost" type="button">Edit</button>
+            <button id="btn-space-delete" class="btn-ghost btn-danger" type="button">Delete Space</button>
+          </div>
+          <div class="space-detail-label">Threads in this Space</div>
+          <div id="space-threads" class="thread-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="page-inner">
+        <h2 class="page-title">Library</h2>
+        <p class="page-sub">Every thread you've started, newest first.</p>
+        <input id="library-search" class="library-search" type="search" placeholder="Search your threads…" autocomplete="off">
+        <div id="library-list" class="thread-list"></div>
+      </div>
+    </section>
+
+    <!-- bottom padding so content clears the mobile nav -->
+    <div class="main-bottom-pad"></div>
+  </main>
+
+  <!-- ============ BOTTOM NAV (mobile) ============ -->
+  <nav id="bottomnav">
+    <button class="bn-item is-active" data-nav="home" type="button"><span class="bn-ico">⌂</span><span>Home</span></button>
+    <button class="bn-item" data-nav="discover" type="button"><span class="bn-ico">◎</span><span>Discover</span></button>
+    <button class="bn-item bn-new" id="btn-new-mobile" type="button"><span class="bn-plus">+</span><span>New</span></button>
+    <button class="bn-item" data-nav="spaces" type="button"><span class="bn-ico">▦</span><span>Spaces</span></button>
+    <button class="bn-item" data-nav="library" type="button"><span class="bn-ico">☰</span><span>Library</span></button>
+  </nav>
+</div>
+
+<!-- ============ SETTINGS MODAL ============ -->
+<div id="settings-modal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <h3 id="settings-title">Settings</h3>
+      <button id="btn-settings-close" class="icon-btn" type="button" aria-label="Close settings">✕</button>
+    </div>
+
+    <label class="field-label" for="set-key">OpenRouter API key</label>
+    <input id="set-key" class="field-input" type="password" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false">
+    <p class="field-help">Stored only in this browser's local storage — never sent anywhere except OpenRouter.
+      <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get a key at openrouter.ai/keys</a> (free to create; you pay per question, usually a fraction of a cent).</p>
+
+    <label class="field-label" for="set-model">Model</label>
+    <select id="set-model" class="field-input"></select>
+    <p class="field-help">“Auto (by mode)” lets the Search / Pro / Research mode pick the matching Sonar model. Picking a model here overrides the mode.</p>
+
+    <label class="field-label" for="set-mode">Default search mode</label>
+    <select id="set-mode" class="field-input">
+      <option value="search">Search — quick answers</option>
+      <option value="pro">Pro Search — deeper</option>
+      <option value="research">Research — deepest reasoning</option>
+    </select>
+
+    <div class="modal-actions">
+      <button id="btn-clear-data" class="btn-ghost btn-danger" type="button">Erase all threads &amp; spaces</button>
+      <button id="btn-settings-save" class="btn-teal" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SPACE MODAL ============ -->
+<div id="space-modal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="space-modal-title">
+    <div class="modal-head">
+      <h3 id="space-modal-title">New Space</h3>
+      <button id="btn-space-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <label class="field-label" for="space-name">Name</label>
+    <input id="space-name" class="field-input" type="text" placeholder="e.g. Reef Tank Research" maxlength="60">
+    <label class="field-label" for="space-instructions">Instructions</label>
+    <textarea id="space-instructions" class="field-input" rows="5" placeholder="e.g. Answer like a marine biologist. Always include prices in USD and note beginner-friendliness."></textarea>
+    <p class="field-help">These instructions are added to every answer in threads started inside this Space.</p>
+    <div class="modal-actions">
+      <span></span>
+      <button id="btn-space-save" class="btn-teal" type="button">Save Space</button>
+    </div>
+  </div>
+</div>
+
+<input id="file-input" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
